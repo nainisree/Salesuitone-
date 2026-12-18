@@ -1,7 +1,7 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
-import { CATEGORY_ICONS, CAT_LABELS } from '../utils/api';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useApp } from '../context/useApp';
+import { api, CATEGORY_ICONS, CAT_LABELS } from '../utils/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft, faMapMarkerAlt, faTag, faShoppingCart,
@@ -9,8 +9,37 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function ListingDetailPage() {
-  const { selectedListing: listing, user, showToast } = useApp();
+  const { selectedListing, setSelectedListing, user, showToast } = useApp();
   const navigate = useNavigate();
+  const { id } = useParams();
+  const [listing, setListing] = useState(selectedListing?.id === Number(id) ? selectedListing : null);
+  const [loadedListingId, setLoadedListingId] = useState(selectedListing?.id === Number(id) ? Number(id) : null);
+  const loading = selectedListing?.id !== Number(id) && loadedListingId !== Number(id);
+
+  useEffect(() => {
+    if (selectedListing?.id === Number(id)) return undefined;
+
+    let active = true;
+    api(`/listings/${id}/`)
+      .then(data => {
+        if (!active) return;
+        setListing(data.listing);
+        setLoadedListingId(Number(id));
+        setSelectedListing(data.listing);
+      })
+      .catch(error => {
+        if (!active) return;
+        setListing(null);
+        setLoadedListingId(Number(id));
+        showToast(error.detail?.join(' ') || 'Unable to load listing.', 'error');
+      })
+
+    return () => { active = false; };
+  }, [id, selectedListing, setSelectedListing, showToast]);
+
+  if (loading) {
+    return <div className="min-h-[60vh] flex items-center justify-center text-sm font-medium text-gray-400">Loading listing…</div>;
+  }
 
   if (!listing) {
     return (

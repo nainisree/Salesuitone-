@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { api } from '../utils/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -53,7 +53,7 @@ export default function LoginPage() {
     try {
       const res = await api('/auth/forgot-password/', 'POST', { phone_number: form.identifier });
       showToast(res.message, 'success');
-    } catch (e) { showToast('Phone number not found.', 'error'); }
+    } catch { showToast('Phone number not found.', 'error'); }
     finally { setLoading(false); }
   };
 

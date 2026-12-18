@@ -19,7 +19,7 @@ export const api = async (endpoint, method = 'GET', body = null, isForm = false)
 export const CATEGORY_ICONS = {
   tea_shop: '🍵', restaurant: '🍽️', medical: '💊',
   continental_cafe: '☕', supermarket: '🛒', furniture: '🪑',
-  shop_equipments: '🛠️', interior_design: '🎨', other: '🏪',
+  food_truck: '🚚', shop_equipments: '🛠️', interior_design: '🎨', other: '🏪',
 };
 
 export const CAT_LABELS = {
@@ -28,6 +28,7 @@ export const CAT_LABELS = {
   medical: 'Medical',
   continental_cafe: 'Continental Cafe',
   restaurant: 'Restaurant',
+  food_truck: 'Food Truck',
   supermarket: 'Supermarkets',
   furniture: 'Furniture',
   shop_equipments: 'Shop Equipments',

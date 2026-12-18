@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faUniversity, faLightbulb, faRupeeSign, faAlignLeft,
   faMoneyBillWave, faCreditCard, faSignInAlt,
-  faCheckCircle, faClock, faPercentage, faUserCheck
+  faClock, faPercentage, faUserCheck
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function LoansPage() {
   const { user, showToast } = useApp();
   const navigate = useNavigate();
   const [form, setForm] = useState({ loan_amount_requested: '', loan_purpose: '', annual_income: '', existing_loans: 0 });
-  const [loading, setLoading] = useState(false);
 
   if (!user) return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 animate-fade-in">
@@ -93,11 +92,10 @@ export default function LoansPage() {
 
           <button
             className="w-full bg-gradient-to-r from-blue-600 to-indigo-500 hover:from-blue-700 hover:to-indigo-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 disabled:opacity-50 flex items-center justify-center gap-2 text-base"
-            disabled={loading}
             onClick={() => showToast('Loan application submitted! Our team will contact you shortly.', 'success')}
           >
             <FontAwesomeIcon icon={faUniversity} />
-            {loading ? 'Submitting...' : 'Submit Loan Application'}
+            Submit Loan Application
           </button>
         </div>
       </div>

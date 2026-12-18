@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { useApp } from '../context/AppContext';
+import React, { useEffect, useState } from 'react';
+import { useApp } from '../context/useApp';
+import { api } from '../utils/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCog, faUsers, faClipboardList, faUniversity,
@@ -10,6 +11,8 @@ import {
 export default function AdminPage() {
   const { user, showToast } = useApp();
   const [activeSection, setActiveSection] = useState('users');
+  const [listings, setListings] = useState([]);
+  const [loadingListings, setLoadingListings] = useState(user?.role === 'admin');
 
   const mockUsers = [
     { id: 1, full_name: 'Rajesh Kumar', phone_number: '9876543210', role: 'end_user', verification_status: 'pending', role_label: 'Customer' },
@@ -17,10 +20,33 @@ export default function AdminPage() {
     { id: 3, full_name: 'Arun Medical', phone_number: '9988776655', role: 'end_user', verification_status: 'pending', role_label: 'Customer' },
   ];
 
-  const mockListings = [
-    { id: 1, title: 'Tea Shop, Chennai', owner: 'Rajesh Kumar', status: 'pending', price: '₹3.5L' },
-    { id: 2, title: 'Cafe, Bangalore', owner: 'Priya Sharma', status: 'approved', price: '₹12L' },
-  ];
+  useEffect(() => {
+    if (user?.role !== 'admin') return undefined;
+
+    let active = true;
+    api('/listings/admin/review/')
+      .then(data => {
+        if (active) setListings(data.listings || []);
+      })
+      .catch(error => {
+        if (active) showToast(error.detail?.join(' ') || 'Unable to load pending listings.', 'error');
+      })
+      .finally(() => {
+        if (active) setLoadingListings(false);
+      });
+
+    return () => { active = false; };
+  }, [activeSection, user?.role, showToast]);
+
+  const reviewListing = async (listing, status) => {
+    try {
+      await api(`/listings/${listing.id}/status/`, 'PATCH', { status });
+      setListings(current => current.filter(item => item.id !== listing.id));
+      showToast(`Listing ${status}.`, 'success');
+    } catch (error) {
+      showToast(error.detail?.join(' ') || 'Unable to update listing status.', 'error');
+    }
+  };
 
   if (!user || user.role !== 'admin') {
     return (
@@ -42,7 +68,7 @@ export default function AdminPage() {
 
   const stats = [
     { icon: faUsers, num: '3', label: 'Total Users', color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/30' },
-    { icon: faClipboardList, num: '2', label: 'Listings', color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/30' },
+    { icon: faClipboardList, num: String(listings.length), label: 'Pending Listings', color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/30' },
     { icon: faHourglassHalf, num: '2', label: 'Pending KYC', color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/30' },
     { icon: faUniversity, num: '1', label: 'Loan Apps', color: 'text-violet-500', bg: 'bg-violet-50 dark:bg-violet-950/30' },
   ];
@@ -85,7 +111,10 @@ export default function AdminPage() {
             className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 flex items-center gap-2 whitespace-nowrap ${
               activeSection === t.key ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400' : 'border-transparent text-gray-400 hover:text-gray-600'
             }`}
-            onClick={() => setActiveSection(t.key)}
+            onClick={() => {
+              setActiveSection(t.key);
+              if (t.key === 'listings') setLoadingListings(true);
+            }}
           >
             <FontAwesomeIcon icon={t.icon} className="text-xs" /> {t.label}
           </button>
@@ -150,11 +179,15 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {mockListings.map(l => (
+                {loadingListings ? (
+                  <tr><td colSpan="5" className="px-5 py-8 text-center text-sm text-gray-400">Loading listings…</td></tr>
+                ) : listings.length === 0 ? (
+                  <tr><td colSpan="5" className="px-5 py-8 text-center text-sm text-gray-400">No listings awaiting review.</td></tr>
+                ) : listings.map(l => (
                   <tr key={l.id} className="border-b border-gray-50 dark:border-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
                     <td className="px-5 py-4 text-sm font-semibold text-gray-900 dark:text-white">{l.title}</td>
-                    <td className="px-5 py-4 text-sm text-gray-500">{l.owner}</td>
-                    <td className="px-5 py-4 text-sm font-bold text-emerald-600">{l.price}</td>
+                    <td className="px-5 py-4 text-sm text-gray-500">{l.owner?.full_name || 'Unknown'}</td>
+                    <td className="px-5 py-4 text-sm font-bold text-emerald-600">₹{Number(l.price).toLocaleString('en-IN')}</td>
                     <td className="px-5 py-4">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border capitalize ${statusBadge(l.status)}`}>
                         {l.status}
@@ -162,10 +195,10 @@ export default function AdminPage() {
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex gap-2">
-                        <button className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition flex items-center gap-1" onClick={() => showToast('Listing approved!', 'success')}>
+                        <button className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition flex items-center gap-1" onClick={() => reviewListing(l, 'approved')}>
                           <FontAwesomeIcon icon={faCheckCircle} /> Approve
                         </button>
-                        <button className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/30 text-red-500 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 transition flex items-center gap-1" onClick={() => showToast('Listing rejected!', 'error')}>
+                        <button className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 dark:bg-red-950/30 text-red-500 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 transition flex items-center gap-1" onClick={() => reviewListing(l, 'rejected')}>
                           <FontAwesomeIcon icon={faTimesCircle} /> Reject
                         </button>
                       </div>

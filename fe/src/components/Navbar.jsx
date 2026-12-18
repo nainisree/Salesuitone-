@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faHome, faShoppingBag, faBullhorn, faCreditCard, faPhone,
   faInfoCircle, faLightbulb, faUserShield, faSun, faMoon,
-  faUser, faSignOutAlt, faSignInAlt, faBars
+  faSignOutAlt, faSignInAlt, faBars
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 
@@ -39,7 +39,9 @@ export default function Navbar({ setDrawerOpen }) {
     <nav className="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl border-b border-gray-200/60 dark:border-gray-800/60 px-4 lg:px-8 h-16 flex items-center justify-between shadow-sm">
       {/* Mobile menu */}
       <button
-        className="lg:hidden text-gray-700 dark:text-gray-300 hover:text-emerald-600 transition p-2"
+        type="button"
+        aria-label="Open navigation menu"
+        className="lg:hidden w-10 h-10 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:border-emerald-400 hover:text-emerald-600 transition-all p-2"
         onClick={() => setDrawerOpen(true)}
       >
         <FontAwesomeIcon icon={faBars} className="text-xl" />
@@ -48,12 +50,15 @@ export default function Navbar({ setDrawerOpen }) {
       {/* Brand */}
       <div
         className="flex items-center gap-3 cursor-pointer group"
+        role="button"
+        tabIndex={0}
+        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') navigate('/'); }}
         onClick={() => navigate('/')}
       >
-        <img src="/logo.png" alt="Sale Suit Logo" className="w-9 h-9 rounded-lg object-cover ring-2 ring-emerald-500/30 group-hover:ring-emerald-500/60 transition-all" />
+        <img src="/logo.svg" alt="" className="w-10 h-10 rounded-xl shadow-md shadow-emerald-900/10 group-hover:-rotate-3 group-hover:scale-105 transition-all" />
         <div>
-          <div className="text-lg font-black bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent leading-tight">sale suit</div>
-          <div className="text-[10px] text-gray-400 uppercase tracking-[2px] font-medium">by samisuitscompany</div>
+          <div className="text-lg font-black tracking-tight bg-gradient-to-r from-emerald-700 to-teal-500 bg-clip-text text-transparent leading-tight">Sale Suit</div>
+          <div className="text-[9px] text-gray-400 uppercase tracking-[1.7px] font-semibold">Business marketplace</div>
         </div>
       </div>
 
@@ -115,6 +120,9 @@ export default function Navbar({ setDrawerOpen }) {
       {/* Right side actions */}
       <div className="flex items-center gap-3">
         <button
+          type="button"
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           className="w-9 h-9 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-400 hover:border-emerald-500 hover:text-emerald-500 transition-all shadow-sm"
           onClick={toggleTheme}
         >

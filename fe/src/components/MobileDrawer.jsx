@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faHome, faShoppingBag, faBullhorn, faInfoCircle, faPhone,
@@ -43,7 +43,10 @@ export default function MobileDrawer({ isOpen, onClose }) {
       <div className={`fixed top-0 right-0 bottom-0 w-72 bg-white dark:bg-gray-950 border-l border-gray-200 dark:border-gray-800 z-[1000] flex flex-col p-5 transition-transform duration-300 ease-out shadow-2xl ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <img src="/logo.png" alt="Logo" className="w-8 h-8 rounded-lg" />
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.svg" alt="" className="w-9 h-9 rounded-xl shadow-sm" />
+            <span className="font-black tracking-tight text-gray-900 dark:text-white">Sale Suit</span>
+          </div>
           <button className="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 transition p-2" onClick={onClose}>
             <FontAwesomeIcon icon={faTimes} className="text-xl" />
           </button>
@@ -117,7 +120,12 @@ export default function MobileDrawer({ isOpen, onClose }) {
 
         {/* Footer */}
         <div className="mt-auto pt-4 text-center">
-          <button className="w-9 h-9 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 mb-4 mx-auto flex items-center justify-center text-gray-500 hover:text-emerald-500 hover:border-emerald-500 transition" onClick={toggleTheme}>
+          <button
+            type="button"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            className="w-9 h-9 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 mb-4 mx-auto flex items-center justify-center text-gray-500 hover:text-emerald-500 hover:border-emerald-500 transition"
+            onClick={toggleTheme}
+          >
             <FontAwesomeIcon icon={theme === 'dark' ? faSun : faMoon} className="text-sm" />
           </button>
           <div className="flex gap-5 justify-center text-gray-400">

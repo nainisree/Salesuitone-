@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { api } from '../utils/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faLock, faClipboardCheck, faBullhorn, faCheckSquare,
+  faLock, faClipboardCheck, faBullhorn,
   faCouch, faUniversity, faMapMarkerAlt, faCity,
   faMapPin, faRupeeSign, faTag, faList, faAlignLeft,
   faSignInAlt
@@ -34,7 +34,7 @@ export default function SellPage() {
     );
   }
 
-  if (!user.is_verified) {
+  if (!user.kyc_verified) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 px-6 animate-fade-in">
         <div className="w-20 h-20 rounded-3xl bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center text-amber-500 border border-amber-200 dark:border-amber-800">
@@ -52,9 +52,7 @@ export default function SellPage() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-      await api('/listings/create/', 'POST', fd, true);
+      await api('/listings/create/', 'POST', form);
       showToast('Listing submitted for admin approval!', 'success');
       navigate('/listings');
     } catch (e) {

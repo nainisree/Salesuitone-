@@ -1,6 +1,6 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faStore, faShieldAlt, faUniversity, faHandshake, faTags, faBullseye } from '@fortawesome/free-solid-svg-icons';
+import { faStore, faShieldAlt, faUniversity, faTags, faBullseye } from '@fortawesome/free-solid-svg-icons';
 
 export default function AboutPage() {
   const sections = [

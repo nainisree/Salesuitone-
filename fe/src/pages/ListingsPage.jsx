@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
-import { CATEGORY_ICONS, CAT_LABELS } from '../utils/api';
+import { useApp } from '../context/useApp';
+import { api, CATEGORY_ICONS, CAT_LABELS } from '../utils/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSearch, faTag, faShoppingCart, faMapMarkerAlt,
@@ -9,63 +9,85 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function ListingsPage() {
-  const { filter, setFilter, setSelectedListing } = useApp();
+  const { filter, setFilter, setSelectedListing, showToast } = useApp();
   const navigate = useNavigate();
 
-  const [listings] = useState([
-    { id: 1, title: 'Established Tea Shop', category: 'tea_shop', listing_type: 'sell', price: '350000', city: 'Chennai', state: 'Tamil Nadu', furniture_included: true, loan_eligible: true, description: 'Running tea shop with 15 years of customer base.' },
-    { id: 2, title: 'Modern Cafe Space', category: 'cafe', listing_type: 'sell', price: '1200000', city: 'Bangalore', state: 'Karnataka', furniture_included: true, loan_eligible: true, description: '800 sqft AC cafe in prime location.' },
-    { id: 3, title: 'Medical Shop for Sale', category: 'medical_shop', listing_type: 'sell', price: '850000', city: 'Hyderabad', state: 'Telangana', furniture_included: false, loan_eligible: true, description: 'Drug license included, 10+ years established.' },
-    { id: 4, title: 'Restaurant Business', category: 'restaurant', listing_type: 'sell', price: '2500000', city: 'Mumbai', state: 'Maharashtra', furniture_included: true, loan_eligible: false, description: '50-seat restaurant with full kitchen setup.' },
-    { id: 5, title: 'Food Truck for Sale', category: 'food_truck', listing_type: 'sell', price: '450000', city: 'Pune', state: 'Maharashtra', furniture_included: true, loan_eligible: true, description: 'Custom built food truck with all permits.' },
-    { id: 6, title: 'Supermarket Space', category: 'supermarket', listing_type: 'buy', price: '5000000', city: 'Delhi', state: 'Delhi', furniture_included: false, loan_eligible: true, description: 'Looking to buy a supermarket in North Delhi.' },
-  ]);
-
+  const [listings, setListings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState(filter?.category || '');
   const [activeType, setActiveType] = useState(filter?.type || '');
   const [search, setSearch] = useState(filter?.search || '');
 
-  const filtered = listings.filter(l => {
-    if (activeCategory && l.category !== activeCategory) return false;
-    if (activeType && l.listing_type !== activeType) return false;
-    if (search && !l.title.toLowerCase().includes(search.toLowerCase()) && !l.city.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
-  });
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams();
+    if (activeCategory) params.set('category', activeCategory);
+    if (activeType) params.set('type', activeType);
+    if (search.trim()) params.set('search', search.trim());
 
-  const categories = ['', 'tea_shop', 'medical', 'continental_cafe', 'restaurant', 'supermarket', 'furniture', 'shop_equipments', 'interior_design'];
+    api(`/listings/?${params.toString()}`)
+      .then(data => {
+        if (active) setListings(data.listings || []);
+      })
+      .catch(error => {
+        if (!active) return;
+        setListings([]);
+        showToast(error.detail?.join(' ') || 'Unable to load listings.', 'error');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [activeCategory, activeType, search, showToast]);
+
+  const categories = Object.keys(CAT_LABELS);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12 animate-fade-in">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-2">
-          <FontAwesomeIcon icon={faSearch} className="text-emerald-500 mr-3" />
-          Browse Businesses
-        </h1>
-        <p className="text-gray-500 dark:text-gray-400">Find your next business opportunity</p>
+      <div className="mb-8 md:mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 px-3 py-1 text-[11px] font-bold uppercase tracking-[.15em] text-emerald-700 dark:text-emerald-400 mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Business marketplace
+          </span>
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight text-gray-900 dark:text-white mb-2">
+            Find your next <span className="bg-gradient-to-r from-emerald-600 to-teal-400 bg-clip-text text-transparent">opportunity</span>
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400">Explore businesses ready for their next chapter.</p>
+        </div>
+        <div className="sm:text-right">
+          <div className="text-2xl font-black text-gray-900 dark:text-white">{listings.length}</div>
+          <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">matching listings</div>
+        </div>
       </div>
 
       {/* Search + Type filter */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
-        <div className="flex items-center flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 shadow-sm focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition group">
+      <div className="flex flex-col sm:flex-row gap-3 mb-7 p-3 sm:p-4 bg-white/80 dark:bg-gray-900/80 border border-gray-200/80 dark:border-gray-800 rounded-2xl shadow-sm backdrop-blur">
+        <div className="flex items-center flex-1 min-w-0 bg-gray-50 dark:bg-gray-800/80 border border-transparent rounded-xl px-4 py-3 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15 transition group">
           <FontAwesomeIcon icon={faSearch} className="text-gray-400 group-focus-within:text-emerald-500 transition mr-3" />
           <input
             className="flex-1 bg-transparent border-none outline-none text-gray-800 dark:text-gray-200 text-sm placeholder-gray-400"
             placeholder="Search listings, city..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => { setLoading(true); setSearch(e.target.value); }}
           />
         </div>
         <div className="flex gap-2">
           {[['', 'All'], ['sell', 'For Sale'], ['buy', 'Wanted']].map(([val, label]) => (
             <button
               key={val}
-              className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+              className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all border whitespace-nowrap ${
                 activeType === val
-                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                  : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-emerald-300'
+                  ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                  : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:border-emerald-300 hover:text-emerald-600'
               }`}
-              onClick={() => setActiveType(val)}
+              onClick={() => {
+                if (activeType !== val) {
+                  setLoading(true);
+                  setActiveType(val);
+                }
+              }}
             >
               {label}
             </button>
@@ -74,36 +96,60 @@ export default function ListingsPage() {
       </div>
 
       {/* Category filter */}
-      <div className="flex gap-2 flex-wrap mb-6">
-        <FontAwesomeIcon icon={faFilter} className="text-gray-400 self-center mr-1" />
+      <div className="mb-7">
+        <div className="flex items-center gap-2 mb-3">
+          <FontAwesomeIcon icon={faFilter} className="text-emerald-600 dark:text-emerald-400 text-xs" />
+          <span className="text-xs font-bold uppercase tracking-[.14em] text-gray-500 dark:text-gray-400">Browse categories</span>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
         {categories.map(c => (
           <button
             key={c}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+            className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
               activeCategory === c
-                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-emerald-300 hover:text-emerald-500'
+                ? 'border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:border-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-400'
             }`}
-            onClick={() => setActiveCategory(c)}
+            onClick={() => {
+              if (activeCategory !== c) {
+                setLoading(true);
+                setActiveCategory(c);
+              }
+            }}
           >
+            <span className="mr-1.5">{c ? CATEGORY_ICONS[c] || '🏪' : '✦'}</span>
             {CAT_LABELS[c] || c}
           </button>
         ))}
+        </div>
       </div>
 
       {/* Count */}
-      <p className="text-sm text-gray-400 mb-6">{filtered.length} listings found</p>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{listings.length} {listings.length === 1 ? 'business' : 'businesses'} found</p>
+        {(activeCategory || activeType || search) && (
+          <button
+            className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300"
+            onClick={() => { setLoading(true); setActiveCategory(''); setActiveType(''); setSearch(''); setFilter({}); }}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
 
       {/* Listings grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filtered.map(l => (
+        {loading && (
+          <div className="col-span-full py-16 text-center text-sm font-medium text-gray-400">Loading listings…</div>
+        )}
+        {!loading && listings.map(l => (
           <div
             key={l.id}
-            className="group bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:border-emerald-300 dark:hover:border-emerald-700 hover:-translate-y-1 hover:shadow-xl"
+            className="group bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:border-emerald-300 dark:hover:border-emerald-700 hover:-translate-y-1 hover:shadow-xl shadow-sm"
             onClick={() => { setSelectedListing(l); navigate(`/listing/${l.id}`); }}
           >
             {/* Image area */}
-            <div className="h-44 bg-gradient-to-br from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-850 flex items-center justify-center text-5xl border-b border-gray-100 dark:border-gray-800 group-hover:from-emerald-50 dark:group-hover:from-emerald-950/20 transition-all duration-300">
+            <div className="h-44 bg-gradient-to-br from-emerald-50 via-gray-50 to-amber-50 dark:from-emerald-950/40 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center text-5xl border-b border-gray-100 dark:border-gray-800 group-hover:from-emerald-100 dark:group-hover:from-emerald-900/40 transition-all duration-300">
               {CATEGORY_ICONS[l.category] || '🏪'}
             </div>
 
@@ -148,7 +194,7 @@ export default function ListingsPage() {
           </div>
         ))}
 
-        {filtered.length === 0 && (
+        {!loading && listings.length === 0 && (
           <div className="col-span-full text-center py-20 text-gray-400">
             <div className="text-5xl mb-4">🔎</div>
             <div className="text-lg font-medium">No listings found</div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
-import { useApp } from './context/AppContext';
+import { useApp } from './context/useApp';
 
 // Components
 import Navbar from './components/Navbar';

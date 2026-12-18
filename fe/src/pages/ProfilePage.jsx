@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faUser, faIdCard, faLock, faFileAlt, faSave,
@@ -9,7 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function ProfilePage() {
-  const { user, setUser, showToast } = useApp();
+  const { user, showToast } = useApp();
   const navigate = useNavigate();
   const [tab, setTab] = useState('profile');
   const [form, setForm] = useState({

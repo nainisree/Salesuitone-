@@ -1,14 +1,18 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
+if (!process.env.DATABASE_URL) {
+    throw new Error('DATABASE_URL is required. Set it to your Neon PostgreSQL connection string.');
+}
+
 const sequelize = new Sequelize(process.env.DATABASE_URL, {
     dialect: 'postgres',
     dialectOptions: {
         ssl: {
             require: true,
-            rejectUnauthorized: false,   // Important for Railway
+            rejectUnauthorized: false,
         },
-        connectTimeout: 60000,
+        connectionTimeoutMillis: 60000,
     },
     pool: {
         max: 10,
@@ -22,14 +26,5 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
         underscored: true,
     },
 });
-
-// Optional: Test Connection
-sequelize.authenticate()
-    .then(() => {
-        console.log('✅ PostgreSQL Database Connected Successfully');
-    })
-    .catch((err) => {
-        console.error('❌ Unable to connect to PostgreSQL:', err.message);
-    });
 
 module.exports = sequelize;

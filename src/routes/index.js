@@ -3,9 +3,11 @@ const router = express.Router();
 
 // Import route modules
 const authRoutes = require('./authRoutes');
+const listingRoutes = require('./listingRoutes');
 
 // Mount routes
 router.use('/auth', authRoutes);
+router.use('/listings', listingRoutes);
 
 // Health check
 router.get('/health', (req, res) => {

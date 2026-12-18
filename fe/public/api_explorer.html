@@ -81,8 +81,11 @@
         const endpoints = [
             { method: 'POST', url: '/api/auth/login/', desc: 'Login with phone/email and password.' },
             { method: 'POST', url: '/api/auth/register/', desc: 'Create a new account.' },
-            { method: 'GET', url: '/api/listings/home/', desc: 'Fetch ads and featured listings.' },
             { method: 'GET', url: '/api/listings/', desc: 'Search and browse business listings.' },
+            { method: 'GET', url: '/api/listings/1/', desc: 'Fetch an approved business listing by ID.' },
+            { method: 'POST', url: '/api/listings/create/', desc: 'Submit a KYC-verified business listing for admin review.' },
+            { method: 'GET', url: '/api/listings/admin/review/', desc: 'Fetch pending listings (admin only).' },
+            { method: 'PATCH', url: '/api/listings/1/status/', desc: 'Approve or reject a listing (admin only).' },
             { method: 'POST', url: '/api/loans/apply/', desc: 'Submit a loan application (KYC required).' },
             { method: 'GET', url: '/api/auth/profile/', desc: 'Get current user profile data.' }
         ];
