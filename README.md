@@ -1,6 +1,19 @@
-# Sale Suit
+# Salesuitone
 
-Sale Suit is a business marketplace with a React frontend and an Express/Sequelize API backed by PostgreSQL.
+Salesuitone is a buy-and-sell marketplace web app for businesses of all types, with a React frontend and an Express REST API.
+
+**Live app:** https://salesuitone.onrender.com
+
+## Features
+
+- Browse and search business listings
+- Filter listings by category and buy/sell type
+- View listing details and create listings
+- User authentication and profile management
+- Admin review and approval of submitted listings
+- Responsive web interface
+
+Built with AI-assisted development
 
 ## Listings API
 
